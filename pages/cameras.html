@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Cameras - Weather</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/all.min.css">
+    <link rel="stylesheet" href="../css/media.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark p-5">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <img src="../assets/logo.png" alt="Logo" height="50">
+            <div class="d-flex flex-column px-2 text-white">
+                <a class="navbar-brand m-0 text-white" href="../index.html">Weather</a>
+                <span class="fw-light small">Tagline goes here</span>
+            </div>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link text-white px-4" href="../index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="news.html">News</a></li>
+                <li class="nav-item"><a class="nav-link active text-white px-4" href="cameras.html">Live Cameras</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="photos.html">Photos</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="contact.html">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="live-badge"><div class="live-dot"></div> Live Data</div>
+        <h1>Live <span>Cameras</span></h1>
+        <p>Real-time climate monitoring across major world cities</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<section style="padding: 48px 0;">
+    <div class="container">
+
+        <!-- City Tabs -->
+        <div class="city-tabs" id="cityTabs">
+            <button class="city-tab active" onclick="selectCity('Cairo', this)">🇪🇬 Cairo</button>
+            <button class="city-tab" onclick="selectCity('London', this)">🇬🇧 London</button>
+            <button class="city-tab" onclick="selectCity('New York', this)">🇺🇸 New York</button>
+            <button class="city-tab" onclick="selectCity('Tokyo', this)">🇯🇵 Tokyo</button>
+            <button class="city-tab" onclick="selectCity('Dubai', this)">🇦🇪 Dubai</button>
+            <button class="city-tab" onclick="selectCity('Sydney', this)">🇦🇺 Sydney</button>
+            <button class="city-tab" onclick="selectCity('Paris', this)">🇫🇷 Paris</button>
+            <button class="city-tab" onclick="selectCity('Mumbai', this)">🇮🇳 Mumbai</button>
+        </div>
+
+        <!-- Main Display -->
+        <div class="main-display" id="mainDisplay">
+            <div style="padding:60px;text-align:center;">
+                <div class="skeleton" style="height:20px;width:200px;margin:0 auto 16px;"></div>
+                <div class="skeleton" style="height:80px;width:300px;margin:0 auto 12px;"></div>
+                <div class="skeleton" style="height:16px;width:150px;margin:0 auto;"></div>
+            </div>
+        </div>
+
+        <!-- World Overview -->
+        <div class="section-title" style="margin-top:48px;">Global Overview</div>
+        <div class="row g-3" id="worldCards">
+            ${Array(8).fill(0).map(() => `<div class="col-lg-3 col-md-4 col-6"><div class="skeleton" style="height:140px;border-radius:14px;"></div></div>`).join('')}
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-md-8">
+                <form class="subscribe">
+                    <input type="text" placeholder="Enter your email to subscribe...">
+                    <input type="submit" value="Subscribe">
+                </form>
+            </div>
+            <div class="col-md-3">
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#"><i class="fa-brands fa-google-plus-g"></i></a>
+                    <a href="#"><i class="fa-brands fa-pinterest-p"></i></a>
+                </div>
+            </div>
+        </div>
+        <p class="text-white mt-3">Copyright 2024 Weather App. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="js/bootstrap.bundle.js"></script>
+<script>
+const API_KEY = "4e75289f543a419a802143316253110";
+
+const cities = ["Cairo","London","New York","Tokyo","Dubai","Sydney","Paris","Mumbai"];
+const flags = {"Cairo":"🇪🇬","London":"🇬🇧","New York":"🇺🇸","Tokyo":"🇯🇵","Dubai":"🇦🇪","Sydney":"🇦🇺","Paris":"🇫🇷","Mumbai":"🇮🇳"};
+
+function getUVLevel(uv) {
+    if (uv <= 2) return { label: "Low", color: "#4caf50" };
+    if (uv <= 5) return { label: "Moderate", color: "#ffc107" };
+    if (uv <= 7) return { label: "High", color: "#ff9800" };
+    if (uv <= 10) return { label: "Very High", color: "#f44336" };
+    return { label: "Extreme", color: "#9c27b0" };
+}
+
+function getVisColor(km) {
+    if (km >= 10) return "#4caf50";
+    if (km >= 5) return "#ffc107";
+    return "#f44336";
+}
+
+async function loadMainCity(city) {
+    try {
+        const res = await fetch(`https://api.weatherapi.com/v1/current.json?key=${API_KEY}&q=${city}&aqi=yes`);
+        const data = await res.json();
+        const c = data.current;
+        const loc = data.location;
+        const uv = getUVLevel(c.uv);
+        const icon = "https:" + c.condition.icon.replace('64x64','128x128');
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        document.getElementById('mainDisplay').innerHTML = `
+            <div class="display-header">
+                <div class="city-label">
+                    <span style="font-size:1.2rem;">${flags[city] || '🌍'}</span>
+                    ${loc.name}, ${loc.country}
+                    <span style="background:rgba(255,68,68,0.15);color:#ff4444;padding:2px 10px;border-radius:20px;font-size:0.7rem;font-weight:600;letter-spacing:1px;">● LIVE</span>
+                </div>
+                <div class="time-label" id="liveTime">${timeStr}</div>
+            </div>
+            <div class="weather-visual">
+                <div>
+                    <div class="big-temp">${Math.round(c.temp_c)}<sup>°C</sup></div>
+                    <div class="condition-text">${c.condition.text}</div>
+                    <div class="feels-like">Feels like ${c.feelslike_c}°C · Last updated ${c.last_updated.split(' ')[1]}</div>
+                </div>
+                <img src="${icon}" class="weather-icon-main" alt="${c.condition.text}">
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Humidity</div>
+                    <div class="metric-value">${c.humidity}</div>
+                    <div class="metric-unit">percent</div>
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${c.humidity}%"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Wind Speed</div>
+                    <div class="metric-value">${c.wind_kph}</div>
+                    <div class="metric-unit">km/h · ${c.wind_dir}</div>
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.min(c.wind_kph, 100)}%"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Pressure</div>
+                    <div class="metric-value">${c.pressure_mb}</div>
+                    <div class="metric-unit">millibars</div>
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${((c.pressure_mb - 970) / 60 * 100).toFixed(0)}%"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">UV Index</div>
+                    <div class="metric-value" style="color:${uv.color}">${c.uv}</div>
+                    <div class="metric-unit" style="color:${uv.color}">${uv.label}</div>
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.min(c.uv / 11 * 100, 100)}%;background:${uv.color}"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Visibility</div>
+                    <div class="metric-value" style="color:${getVisColor(c.vis_km)}">${c.vis_km}</div>
+                    <div class="metric-unit">kilometers</div>
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.min(c.vis_km / 20 * 100, 100)}%;background:${getVisColor(c.vis_km)}"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Precipitation</div>
+                    <div class="metric-value">${c.precip_mm}</div>
+                    <div class="metric-unit">mm</div>
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${Math.min(c.precip_mm * 10, 100)}%"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Dew Point</div>
+                    <div class="metric-value">${c.dewpoint_c}</div>
+                    <div class="metric-unit">°C</div>
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${((c.dewpoint_c + 20) / 60 * 100).toFixed(0)}%"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Cloud Cover</div>
+                    <div class="metric-value">${c.cloud}</div>
+                    <div class="metric-unit">percent</div>
+                    <div class="gauge-bar"><div class="gauge-fill" style="width:${c.cloud}%"></div></div>
+                </div>
+            </div>`;
+
+        // Live clock
+        setInterval(() => {
+            const el = document.getElementById('liveTime');
+            if (el) el.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }, 1000);
+
+    } catch (e) { console.error(e); }
+}
+
+async function loadWorldCards(active) {
+    const results = await Promise.all(cities.map(c =>
+        fetch(`https://api.weatherapi.com/v1/current.json?key=${API_KEY}&q=${c}`)
+            .then(r => r.json()).catch(() => null)
+    ));
+
+    document.getElementById('worldCards').innerHTML = results.filter(Boolean).map(data => `
+        <div class="col-lg-3 col-md-4 col-6">
+            <div class="mini-card ${data.location.name === active || data.location.name.includes(active) ? 'active' : ''}"
+                 onclick="selectCityById('${data.location.name}')">
+                <div class="mini-city">${flags[data.location.name] || flags[cities.find(c => data.location.name.includes(c.split(' ')[0])) || ''] || '🌍'} ${data.location.name}</div>
+                <div class="mini-country">${data.location.country}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div class="mini-temp">${Math.round(data.current.temp_c)}°</div>
+                        <div class="mini-cond">${data.current.condition.text}</div>
+                    </div>
+                    <img src="https:${data.current.condition.icon}" style="width:44px;height:44px;">
+                </div>
+            </div>
+        </div>`).join('');
+}
+
+function selectCity(city, btn) {
+    document.querySelectorAll('.city-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    loadMainCity(city);
+}
+
+function selectCityById(city) {
+    loadMainCity(city);
+    document.querySelectorAll('.city-tab').forEach(t => {
+        t.classList.toggle('active', t.textContent.includes(city.split(' ')[0]));
+    });
+}
+
+loadMainCity('Cairo');
+loadWorldCards('Cairo');
+</script>
+</body>
+</html>

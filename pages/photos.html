@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photos - Weather</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/all.min.css">
+    <link rel="stylesheet" href="../css/media.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark p-5">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <img src="../assets/logo.png" alt="Logo" height="50">
+            <div class="d-flex flex-column px-2 text-white">
+                <a class="navbar-brand m-0 text-white" href="../index.html">Weather</a>
+                <span class="fw-light small">Tagline goes here</span>
+            </div>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link text-white px-4" href="../index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="news.html">News</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="cameras.html">Live Cameras</a></li>
+                <li class="nav-item"><a class="nav-link active text-white px-4" href="photos.html">Photos</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="contact.html">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="header-badge"><i class="fa-solid fa-camera" style="margin-right:5px;"></i> Gallery</div>
+        <h1>Weather <span>Photos</span></h1>
+        <p>Stunning photography capturing nature's most dramatic moments</p>
+    </div>
+</div>
+
+<!-- Gallery -->
+<section>
+    <div class="container">
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterPhotos('all', this)">All</button>
+            <button class="filter-btn" onclick="filterPhotos('sunny', this)">☀️ Sunny</button>
+            <button class="filter-btn" onclick="filterPhotos('storm', this)">⛈️ Storm</button>
+            <button class="filter-btn" onclick="filterPhotos('snow', this)">❄️ Snow</button>
+            <button class="filter-btn" onclick="filterPhotos('rain', this)">🌧️ Rain</button>
+            <button class="filter-btn" onclick="filterPhotos('fog', this)">🌫️ Fog</button>
+            <button class="filter-btn" onclick="filterPhotos('night', this)">🌙 Night</button>
+            <button class="filter-btn" onclick="filterPhotos('sunrise', this)">🌅 Sunrise</button>
+            <span class="photo-count" id="photoCount">24 photos</span>
+        </div>
+
+        <div class="no-results" id="noResults">
+            <i class="fa-solid fa-images"></i>
+            <p>No photos found for this category.</p>
+        </div>
+
+        <div class="photo-grid" id="photoGrid"></div>
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-inner">
+        <button class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i></button>
+        <img class="lightbox-img" id="lightboxImg" src="" alt="">
+        <div class="lightbox-info">
+            <div>
+                <div class="lightbox-title" id="lightboxTitle"></div>
+                <div class="lightbox-sub" id="lightboxSub"></div>
+            </div>
+            <a id="lightboxLink" href="#" target="_blank"
+               style="color:#009ad8;font-size:0.8rem;text-decoration:none;display:flex;align-items:center;gap:6px;">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> View on Unsplash
+            </a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-md-8">
+                <form class="subscribe">
+                    <input type="text" placeholder="Enter your email to subscribe...">
+                    <input type="submit" value="Subscribe">
+                </form>
+            </div>
+            <div class="col-md-3">
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#"><i class="fa-brands fa-google-plus-g"></i></a>
+                    <a href="#"><i class="fa-brands fa-pinterest-p"></i></a>
+                </div>
+            </div>
+        </div>
+        <p class="text-white mt-3">Copyright 2024 Weather App. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="js/bootstrap.bundle.js"></script>
+<script>
+// Static curated Unsplash weather photos (direct image URLs - no API key needed)
+const photos = [
+    { id:1, tag:"sunny",   title:"Desert Sunlight",      location:"Sahara, Africa",     link:"https://unsplash.com/photos/sunny-desert", src:"https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=600&q=80" },
+    { id:2, tag:"storm",   title:"Supercell Thunderstorm",location:"Oklahoma, USA",      link:"https://unsplash.com/photos/thunderstorm", src:"https://images.unsplash.com/photo-1499346030926-9a72daac6c63?w=600&q=80" },
+    { id:3, tag:"snow",    title:"Winter Wonderland",     location:"Alps, Switzerland",  link:"https://unsplash.com/photos/snow-alps",    src:"https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=600&q=80" },
+    { id:4, tag:"rain",    title:"Monsoon Season",        location:"Mumbai, India",      link:"https://unsplash.com/photos/monsoon",      src:"https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=600&q=80" },
+    { id:5, tag:"fog",     title:"Morning Mist",          location:"Scottish Highlands", link:"https://unsplash.com/photos/fog-highlands",src:"https://images.unsplash.com/photo-1487621167305-5d248087c724?w=600&q=80" },
+    { id:6, tag:"sunrise", title:"Golden Hour",           location:"Santorini, Greece",  link:"https://unsplash.com/photos/golden-hour",  src:"https://images.unsplash.com/photo-1533105079780-92b9be482077?w=600&q=80" },
+    { id:7, tag:"night",   title:"City Lights in Rain",   location:"New York, USA",      link:"https://unsplash.com/photos/city-rain",    src:"https://images.unsplash.com/photo-1534430480872-3498386e7856?w=600&q=80" },
+    { id:8, tag:"sunny",   title:"Tropical Beach",        location:"Maldives",           link:"https://unsplash.com/photos/maldives",     src:"https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&q=80" },
+    { id:9, tag:"storm",   title:"Lightning Over Ocean",  location:"Florida, USA",       link:"https://unsplash.com/photos/lightning",    src:"https://images.unsplash.com/photo-1461511669078-d46bf351cd6e?w=600&q=80" },
+    {id:10, tag:"snow",    title:"Frozen Lake",           location:"Norway",             link:"https://unsplash.com/photos/frozen-lake",  src:"https://images.unsplash.com/photo-1491002052546-bf38f186af56?w=600&q=80" },
+    {id:11, tag:"fog",     title:"Forest Fog",            location:"Vancouver, Canada",  link:"https://unsplash.com/photos/forest-fog",   src:"https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=80" },
+    {id:12, tag:"sunrise", title:"Desert Sunrise",        location:"Arizona, USA",       link:"https://unsplash.com/photos/desert-sunrise",src:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80"},
+    {id:13, tag:"rain",    title:"Rainy Streets",         location:"Tokyo, Japan",       link:"https://unsplash.com/photos/tokyo-rain",   src:"https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80" },
+    {id:14, tag:"cloudy",  title:"Overcast Mountains",    location:"Patagonia",          link:"https://unsplash.com/photos/patagonia",    src:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80" },
+    {id:15, tag:"night",   title:"Aurora Borealis",       location:"Iceland",            link:"https://unsplash.com/photos/aurora",       src:"https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&q=80" },
+    {id:16, tag:"sunny",   title:"Sunflower Fields",      location:"Tuscany, Italy",     link:"https://unsplash.com/photos/sunflower",    src:"https://images.unsplash.com/photo-1490750967868-88df5691cc40?w=600&q=80" },
+    {id:17, tag:"storm",   title:"Dark Storm Clouds",     location:"Kansas, USA",        link:"https://unsplash.com/photos/storm-clouds", src:"https://images.unsplash.com/photo-1527482937786-6608f6e14c15?w=600&q=80" },
+    {id:18, tag:"snow",    title:"Snowy Village",         location:"Bavaria, Germany",   link:"https://unsplash.com/photos/snowy-village",src:"https://images.unsplash.com/photo-1512923927402-a9867f68c0f8?w=600&q=80" },
+    {id:19, tag:"sunrise", title:"Misty Sunrise Valley",  location:"Zhangjiajie, China", link:"https://unsplash.com/photos/zhangjiajie",  src:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" },
+    {id:20, tag:"rain",    title:"Rain on Window",        location:"London, UK",         link:"https://unsplash.com/photos/rain-window",  src:"https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=600&q=80" },
+    {id:21, tag:"fog",     title:"Golden Gate in Fog",    location:"San Francisco, USA", link:"https://unsplash.com/photos/golden-gate",  src:"https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=600&q=80" },
+    {id:22, tag:"cloudy",  title:"Storm Approaching",     location:"North Sea",          link:"https://unsplash.com/photos/north-sea",    src:"https://images.unsplash.com/photo-1504253163759-c23fccaebb55?w=600&q=80" },
+    {id:23, tag:"night",   title:"Starry Sky Desert",     location:"Atacama, Chile",     link:"https://unsplash.com/photos/atacama-stars",src:"https://images.unsplash.com/photo-1475274047050-1d0c0975de51?w=600&q=80" },
+    {id:24, tag:"sunny",   title:"Clear Blue Sky",        location:"Mediterranean",      link:"https://unsplash.com/photos/blue-sky",     src:"https://images.unsplash.com/photo-1601134467661-3d775b999c8b?w=600&q=80" },
+];
+
+let current = null;
+
+function renderPhotos(list) {
+    const grid = document.getElementById('photoGrid');
+    const noRes = document.getElementById('noResults');
+    const count = document.getElementById('photoCount');
+
+    if (list.length === 0) {
+        grid.innerHTML = '';
+        noRes.style.display = 'block';
+        count.textContent = '0 photos';
+        return;
+    }
+
+    noRes.style.display = 'none';
+    count.textContent = `${list.length} photo${list.length !== 1 ? 's' : ''}`;
+
+    grid.innerHTML = list.map(p => `
+        <div class="photo-item" onclick="openLightbox(${p.id})">
+            <img src="${p.src}" alt="${p.title}" loading="lazy">
+            <span class="photo-tag ${p.tag}">${tagEmoji(p.tag)} ${capitalize(p.tag)}</span>
+            <div class="photo-overlay">
+                <div class="photo-title">${p.title}</div>
+                <div class="photo-meta">
+                    <span><i class="fa-solid fa-location-dot" style="margin-right:4px;"></i>${p.location}</span>
+                    <span><i class="fa-solid fa-expand"></i></span>
+                </div>
+            </div>
+        </div>`).join('');
+}
+
+function tagEmoji(tag) {
+    const map = { sunny:'☀️', storm:'⛈️', snow:'❄️', rain:'🌧️', fog:'🌫️', cloudy:'☁️', night:'🌙', sunrise:'🌅' };
+    return map[tag] || '📷';
+}
+
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function filterPhotos(tag, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = tag === 'all' ? photos : photos.filter(p => p.tag === tag);
+    renderPhotos(filtered);
+}
+
+function openLightbox(id) {
+    const p = photos.find(x => x.id === id);
+    if (!p) return;
+    current = p;
+    document.getElementById('lightboxImg').src = p.src.replace('w=600', 'w=1200');
+    document.getElementById('lightboxTitle').textContent = p.title;
+    document.getElementById('lightboxSub').textContent = p.location + ' · ' + capitalize(p.tag);
+    document.getElementById('lightboxLink').href = p.link;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(e) {
+    if (e && e.target !== document.getElementById('lightbox') && !e.target.closest('.lightbox-close')) return;
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+// Keyboard close
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox({ target: document.getElementById('lightbox') });
+});
+
+renderPhotos(photos);
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather News</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/all.min.css">
+    <link rel="stylesheet" href="../css/media.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark p-5">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <img src="../assets/logo.png" alt="Logo" height="50">
+            <div class="d-flex flex-column px-2 text-white">
+                <a class="navbar-brand m-0 text-white" href="../index.html">Weather</a>
+                <span class="fw-light small">Tagline goes here</span>
+            </div>
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link text-white px-4" href="../index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link active text-white px-4" href="news.html">News</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="cameras.html">Live Cameras</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="photos.html">Photos</a></li>
+                <li class="nav-item"><a class="nav-link text-white px-4" href="contact.html">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="live-badge">
+            <div class="live-dot"></div>
+            Live Updates
+        </div>
+        <h1>Weather <span>News</span></h1>
+        <p>Real-time weather reports and forecasts from around the world</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<section style="padding: 48px 0;">
+    <div class="container">
+
+        <!-- Search -->
+        <div class="search-bar">
+            <input type="text" id="newsSearch" placeholder="Search city (e.g. Cairo, London, Tokyo...)">
+            <button class="btn-search" onclick="loadNews()">
+                <i class="fa-solid fa-magnifying-glass"></i> Search
+            </button>
+            <button class="btn-search" style="background:#323544;" onclick="loadMultipleCities()">
+                <i class="fa-solid fa-globe"></i> World Report
+            </button>
+        </div>
+
+        <!-- Alert -->
+        <div class="weather-alert" id="weatherAlert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="alertText"></span>
+        </div>
+
+        <!-- Featured -->
+        <div class="section-title">Featured Report</div>
+        <div id="featuredCard">
+            <div class="skeleton-card skeleton mb-4"></div>
+        </div>
+
+        <!-- News Grid -->
+        <div class="section-title" style="margin-top:40px;">Hourly Forecast</div>
+        <div class="row g-4" id="newsGrid">
+            <div class="col-md-4"><div class="skeleton-card skeleton"></div></div>
+            <div class="col-md-4"><div class="skeleton-card skeleton"></div></div>
+            <div class="col-md-4"><div class="skeleton-card skeleton"></div></div>
+        </div>
+
+        <!-- Extra Cities -->
+        <div class="section-title" style="margin-top:48px;" id="worldTitle" style="display:none">World Report</div>
+        <div class="row g-4" id="worldGrid"></div>
+
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col-md-8">
+                <form class="subscribe">
+                    <input type="text" placeholder="Enter your email to subscribe...">
+                    <input type="submit" value="Subscribe">
+                </form>
+            </div>
+            <div class="col-md-3">
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#"><i class="fa-brands fa-google-plus-g"></i></a>
+                    <a href="#"><i class="fa-brands fa-pinterest-p"></i></a>
+                </div>
+            </div>
+        </div>
+        <p class="text-white mt-3">Copyright 2024 Weather App. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="js/bootstrap.bundle.js"></script>
+<script>
+const API_KEY = "4e75289f543a419a802143316253110";
+let currentCity = "Cairo";
+
+const weatherTags = {
+    "Sunny": "☀️ Sunny Skies",
+    "Clear": "🌙 Clear Night",
+    "Partly cloudy": "⛅ Partly Cloudy",
+    "Cloudy": "☁️ Overcast",
+    "Overcast": "☁️ Heavy Overcast",
+    "Mist": "🌫️ Misty",
+    "Rain": "🌧️ Rainy",
+    "Snow": "❄️ Snowfall",
+    "Thunder": "⛈️ Thunderstorm",
+    "Fog": "🌫️ Foggy",
+    "Wind": "💨 Windy",
+};
+
+function getTag(condition) {
+    for (let key in weatherTags) {
+        if (condition.includes(key)) return weatherTags[key];
+    }
+    return "🌡️ Weather Report";
+}
+
+function formatHour(timeStr) {
+    const d = new Date(timeStr);
+    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+
+async function loadNews(city = currentCity) {
+    currentCity = city;
+    document.getElementById('newsGrid').innerHTML = `
+        <div class="col-md-4"><div class="skeleton-card skeleton"></div></div>
+        <div class="col-md-4"><div class="skeleton-card skeleton"></div></div>
+        <div class="col-md-4"><div class="skeleton-card skeleton"></div></div>`;
+    document.getElementById('featuredCard').innerHTML = `<div class="skeleton-card skeleton mb-4"></div>`;
+
+    try {
+        const res = await fetch(`https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${city}&days=1&hourly=1`);
+        const data = await res.json();
+
+        if (data.error) {
+            document.getElementById('featuredCard').innerHTML = `
+                <div class="weather-alert" style="display:flex">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    City not found. Please try another name.
+                </div>`;
+            document.getElementById('newsGrid').innerHTML = '';
+            return;
+        }
+
+        // Featured card
+        const loc = data.location;
+        const cur = data.current;
+        const icon = "https:" + cur.condition.icon.replace('64x64','128x128');
+        const alertEl = document.getElementById('weatherAlert');
+
+        if (cur.temp_c > 38) {
+            alertEl.style.display = 'flex';
+            document.getElementById('alertText').textContent = `⚠️ Extreme heat alert in ${loc.name} — ${cur.temp_c}°C. Stay hydrated and avoid direct sun.`;
+        } else if (data.current.precip_mm > 5) {
+            alertEl.style.display = 'flex';
+            document.getElementById('alertText').textContent = `🌧️ Heavy rainfall reported in ${loc.name}. Take precautions while traveling.`;
+        } else {
+            alertEl.style.display = 'none';
+        }
+
+        document.getElementById('featuredCard').innerHTML = `
+            <div class="featured-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div style="color:rgba(255,255,255,0.4);font-size:0.8rem;margin-bottom:6px;">
+                            <i class="fa-solid fa-location-dot" style="color:#009ad8;margin-right:6px;"></i>
+                            ${loc.country} · ${loc.localtime}
+                        </div>
+                        <div class="city-name">${loc.name}</div>
+                        <div class="temp">${cur.temp_c}°C</div>
+                        <div class="condition">${cur.condition.text} · Feels like ${cur.feelslike_c}°C</div>
+                        <div class="row g-2 mt-3">
+                            <div class="col-4"><div class="stat-item"><div class="label">Humidity</div><div class="value">${cur.humidity}%</div></div></div>
+                            <div class="col-4"><div class="stat-item"><div class="label">Wind</div><div class="value">${cur.wind_kph} km/h</div></div></div>
+                            <div class="col-4"><div class="stat-item"><div class="label">UV Index</div><div class="value">${cur.uv}</div></div></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <img src="${icon}" class="weather-icon" alt="${cur.condition.text}">
+                        <div style="color:rgba(255,255,255,0.3);font-size:0.75rem;margin-top:8px;">
+                            Last updated: ${cur.last_updated.split(' ')[1]}
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+
+        // Hourly cards — pick 6 hours
+        const hours = data.forecast.forecastday[0].hour;
+        const picks = hours.filter((_, i) => i % 4 === 0).slice(0, 6);
+        document.getElementById('newsGrid').innerHTML = picks.map(h => `
+            <div class="col-lg-4 col-md-6">
+                <div class="news-card">
+                    <div class="card-tag">${getTag(h.condition.text)}</div>
+                    <div class="card-title">${h.condition.text} · ${loc.name}</div>
+                    <div class="card-body-text">
+                        Humidity ${h.humidity}% · Wind ${h.wind_kph} km/h · 
+                        Feels like ${h.feelslike_c}°C · UV ${h.uv}
+                    </div>
+                    <div class="card-footer-row">
+                        <span class="card-date">${formatHour(h.time)}</span>
+                        <span class="card-temp-badge">${h.temp_c}°C</span>
+                    </div>
+                </div>
+            </div>`).join('');
+
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+const worldCities = ["New York", "London", "Tokyo", "Dubai", "Paris", "Sydney"];
+
+async function loadMultipleCities() {
+    document.getElementById('worldTitle').style.display = 'block';
+    document.getElementById('worldGrid').innerHTML = worldCities.map(() => `
+        <div class="col-lg-4 col-md-6"><div class="skeleton-card skeleton"></div></div>`).join('');
+
+    const results = await Promise.all(worldCities.map(c =>
+        fetch(`https://api.weatherapi.com/v1/current.json?key=${API_KEY}&q=${c}`)
+            .then(r => r.json()).catch(() => null)
+    ));
+
+    document.getElementById('worldGrid').innerHTML = results.filter(Boolean).map(data => `
+        <div class="col-lg-4 col-md-6">
+            <div class="news-card" style="cursor:pointer" onclick="loadNews('${data.location.name}')">
+                <div class="card-tag"><i class="fa-solid fa-location-dot" style="margin-right:5px;"></i>${data.location.country}</div>
+                <div class="card-title">${data.location.name}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;">
+                    <span style="font-size:2rem;font-weight:700;color:#009ad8;font-family:'DM Mono',monospace;">${data.current.temp_c}°C</span>
+                    <img src="https:${data.current.condition.icon}" style="width:52px;height:52px;">
+                </div>
+                <div class="card-body-text">${data.current.condition.text} · 💧 ${data.current.humidity}% · 🌬️ ${data.current.wind_kph} km/h</div>
+                <div class="card-footer-row">
+                    <span class="card-date">Click to view full report</span>
+                    <i class="fa-solid fa-arrow-right" style="color:#009ad8;font-size:0.8rem;"></i>
+                </div>
+            </div>
+        </div>`).join('');
+}
+
+// Search on enter
+document.getElementById('newsSearch').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        const val = e.target.value.trim();
+        if (val) loadNews(val);
+    }
+});
+
+document.querySelector('.btn-search').addEventListener('click', () => {
+    const val = document.getElementById('newsSearch').value.trim();
+    if (val) loadNews(val);
+});
+
+loadNews();
+</script>
+</body>
+</html>
